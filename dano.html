@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPS TechShop</title>
+    <style>
+        /* --- PÔVODNÉ CSS (BEZ ZMIEN) --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f7;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #d2d2d7;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: #1d1d1f;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: opacity 0.3s;
+        }
+
+        .nav-links a:hover { opacity: 0.6; }
+
+        .cart-icon { position: relative; cursor: pointer; }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -12px;
+            background: #0071e3;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        section { display: none; animation: fadeIn 0.5s; }
+        section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .hero {
+            text-align: center;
+            padding: 4rem 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            color: #86868b;
+            margin-bottom: 2rem;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .filters input, .filters select {
+            padding: 0.8rem;
+            border: 1px solid #d2d2d7;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: white;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 18px;
+            padding: 2rem;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover { transform: scale(1.02); }
+
+        .product-image-container {
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .product-image-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .product-card h3 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+
+        .product-card p {
+            color: #86868b;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            height: 3rem;
+            overflow: hidden;
+        }
+
+        .price {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            background: #0071e3;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .btn:hover { background: #0077ed; }
+
+        .cart-container { background: white; padding: 2rem; border-radius: 18px; }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 0;
+            border-bottom: 1px solid #d2d2d7;
+        }
+
+        .cart-total {
+            text-align: right;
+            font-size: 1.5rem;
+            margin-top: 2rem;
+            font-weight: 600;
+        }
+
+        .form-container {
+            max-width: 400px;
+            margin: 2rem auto;
+            padding: 2.5rem;
+            background: white;
+            border-radius: 18px;
+        }
+
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; margin-bottom: 0.4rem; font-size: 0.8rem; color: #86868b; }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 0.8rem; border: 1px solid #d2d2d7; border-radius: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .nav-links { display: none; }
+            .menu-toggle { display: block; }
+        }
+
+        .menu-toggle { display: none; font-size: 1.5rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo" onclick="showSection('home')">SPS TechShop</div>
+            <div class="menu-toggle" onclick="toggleMenu()">☰</div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#" onclick="showSection('home')">Domov</a></li>
+                <li><a href="#" onclick="showSection('products')">Produkty</a></li>
+                <li><a href="#" onclick="showSection('cart')">Košík</a></li>
+                <li><a href="#" onclick="showSection('login')">Účet</a></li>
+                <li><a href="#" onclick="showSection('contact')">Kontakt</a></li>
+                <li class="cart-icon" onclick="showSection('cart')">
+                    🛒 <span class="cart-count" id="cartCount">0</span>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="home" class="active">
+            <div class="hero">
+                <h1>SPS TechShop</h1>
+                <p>Apple Premium Reseller pre študentov.</p>
+                <button class="btn" onclick="showSection('products')">Pozrieť ponuku</button>
+            </div>
+            <div class="product-grid">
+                <div class="product-card">
+                    <div class="product-image-container">
+                        <img src="obrazky/mac1.webp" alt="MacBook">
+                    </div>
+                    <h3>MacBook Air</h3>
+                    <p>Superľahký. Čip M2.</p>
+                    <div class="price">od 1 099€</div>
+                    <button class="btn" onclick="showSection('products')">Kúpiť</button>
+                </div>
+                <div class="product-card">
+                    <div class="product-image-container">
+                        <img src="obrazky/iphon1.webp" alt="iPhone">
+                    </div>
+                    <h3>iPhone 15</h3>
+                    <p>Nový design. Dynamic Island.</p>
+                    <div class="price">od 949€</div>
+                    <button class="btn" onclick="showSection('products')">Kúpiť</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="products">
+            <h2 style="text-align:center; margin: 2rem 0;">Naša ponuka</h2>
+            <div class="filters">
+                <input type="text" id="searchInput" placeholder="Hľadať..." onkeyup="filterProducts()">
+                <select id="categoryFilter" onchange="filterProducts()">
+                    <option value="">Všetky kategórie</option>
+                    <option value="Mac">MacBooky</option>
+                    <option value="iPad">iPady</option>
+                    <option value="iPhone">iPhony</option>
+                    <option value="Watch">Hodinky</option>
+                    <option value="Audio">Audio</option>
+                </select>
+            </div>
+            <div class="product-grid" id="productGrid"></div>
+        </section>
+
+        <section id="cart">
+            <div class="cart-container">
+                <h2>Váš košík</h2>
+                <div id="cartItems"></div>
+                <div class="cart-total">Celkom: <span id="cartTotal">0</span>€</div>
+                <button class="btn" style="width:100%; margin-top:2rem; padding:1rem" onclick="checkout()">Objednať</button>
+            </div>
+        </section>
+
+        <section id="login">
+            <div class="form-container">
+                <h2 id="authTitle">Prihlásenie</h2>
+                <form onsubmit="handleAuth(event)">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Heslo</label>
+                        <input type="password" required>
+                    </div>
+                    <button type="submit" class="btn" style="width:100%" id="authBtn">Prihlásiť sa</button>
+                    
+                    <p style="text-align:center; margin-top:1rem; font-size:0.9rem;">
+                        <span id="authSwitchText">Nemáte účet?</span> 
+                        <a href="#" onclick="toggleAuthType()" style="color:#0071e3; text-decoration:none; font-weight:600">Zaregistrujte sa</a>
+                    </p>
+                </form>
+            </div>
+        </section>
+
+        <section id="contact">
+            <div class="form-container">
+                <h2>Kontaktujte nás</h2>
+                <p style="color:#86868b; margin-bottom:1.5rem">Radi vám poradíme.</p>
+                <form onsubmit="handleContact(event)">
+                    <div class="form-group">
+                        <label>Meno</label>
+                        <input type="text" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Správa</label>
+                        <textarea style="width:100%; padding:0.8rem; border-radius:8px; border:1px solid #d2d2d7; min-height:100px"></textarea>
+                    </div>
+                    <button type="submit" class="btn" style="width:100%">Odoslať</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // --- 5 Notebookov, 5 Mobilov, 3 Hodinky, 4 Tablety, 3 Slúchadlá ---
+        // Obrázky sa musia volať presne ako v 'img' (napr. macbook1.jpg v priečinku obrazky)
+        const products = [
+            // 5x NOTEBOOKY
+            { id: 1, name: 'MacBook Air M2', category: 'Mac', price: 1099, img: 'obrazky/mac1.webp', desc: 'Tenký, ľahký, výkonný.' },
+            { id: 2, name: 'MacBook Pro 14"', category: 'Mac', price: 1999, img: 'obrazky/mac2.webp', desc: 'Čip M3 Pro pre profíkov.' },
+            { id: 3, name: 'MacBook Pro 16"', category: 'Mac', price: 2499, img: 'obrazky/mac3.webp', desc: 'Obrovský displej a výkon.' },
+            { id: 4, name: 'MacBook Air 15"', category: 'Mac', price: 1299, img: 'obrazky/mac4.webp', desc: 'Väčší Air pre každého.' },
+            { id: 5, name: 'MacBook Air M1', category: 'Mac', price: 999, img: 'obrazky/mac5.jpg', desc: 'Klasika za super cenu.' },
+
+            // 5x MOBILY
+            { id: 6, name: 'iPhone 15 Pro', category: 'iPhone', price: 1199, img: 'obrazky/iphon1.webp', desc: 'Titánové telo. A17 Pro.' },
+            { id: 7, name: 'iPhone 15', category: 'iPhone', price: 949, img: 'obrazky/iphon2.webp', desc: 'Dynamický ostrov.' },
+            { id: 8, name: 'iPhone 15 Plus', category: 'iPhone', price: 1099, img: 'obrazky/iphon3.webp', desc: 'Väčšia batéria a displej.' },
+            { id: 9, name: 'iPhone 14', category: 'iPhone', price: 849, img: 'obrazky/iphon4.webp', desc: 'Stále skvelá voľba.' },
+            { id: 10, name: 'iPhone SE', category: 'iPhone', price: 499, img: 'obrazky/iphon5.webp', desc: 'Kompaktný a výkonný.' },
+
+            // 3x HODINKY
+            { id: 11, name: 'Watch Ultra 2', category: 'Watch', price: 899, img: 'obrazky/hodiny1.webp', desc: 'Pre extrémne podmienky.' },
+            { id: 12, name: 'Watch Series 9', category: 'Watch', price: 449, img: 'obrazky/hodiny2.webp', desc: 'Najnovšie senzory zdravia.' },
+            { id: 13, name: 'Watch SE', category: 'Watch', price: 279, img: 'obrazky/hodiny3.webp', desc: 'Všetko podstatné.' },
+
+            // 4x TABLETY
+            { id: 14, name: 'iPad Pro 12.9"', category: 'iPad', price: 1399, img: 'obrazky/tablet1.webp', desc: 'Najlepší tablet na svete.' },
+            { id: 15, name: 'iPad Air', category: 'iPad', price: 699, img: 'obrazky/tablet2.webp', desc: 'Výkon M1 v tenkom tele.' },
+            { id: 16, name: 'iPad 10. gen', category: 'iPad', price: 449, img: 'obrazky/tablet2.webp', desc: 'Farebný a všestranný.' },
+            { id: 17, name: 'iPad mini', category: 'iPad', price: 599, img: 'obrazky/tablet2.webp', desc: 'Malý ale šikovný.' },
+
+            // 3x SLÚCHADLÁ
+            { id: 18, name: 'AirPods Pro 2', category: 'Audio', price: 279, img: 'obrazky/audio1.jpeg', desc: 'Aktívne potláčanie hluku.' },
+            { id: 19, name: 'AirPods 3', category: 'Audio', price: 189, img: 'obrazky/audio2.jpeg', desc: 'Priestorový zvuk.' },
+            { id: 20, name: 'AirPods Max', category: 'Audio', price: 549, img: 'obrazky/audio3.jpeg', desc: 'Hi-Fi zvuk cez uši.' }
+        ];
+
+        let cart = [];
+
+        function showSection(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(id === 'cart') updateCart();
+            if(window.innerWidth <= 768) {
+                document.getElementById('navLinks').style.display = 'none';
+            }
+        }
+
+        function displayProducts(list = products) {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = list.map(p => `
+                <div class="product-card">
+                    <div class="product-image-container"><img src="${p.img}" alt="${p.name}"></div>
+                    <h3>${p.name}</h3>
+                    <p>${p.desc}</p>
+                    <div class="price">${p.price}€</div>
+                    <button class="btn" onclick="addToCart(${p.id})">Pridať do košíka</button>
+                </div>
+            `).join('');
+        }
+
+        function filterProducts() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            
+            const filtered = products.filter(p => 
+                p.name.toLowerCase().includes(search) && 
+                (category === '' || p.category === category)
+            );
+            displayProducts(filtered);
+        }
+
+        function addToCart(id) {
+            const p = products.find(x => x.id === id);
+            cart.push(p);
+            document.getElementById('cartCount').innerText = cart.length;
+            alert(p.name + ' pridaný do košíka.');
+        }
+
+        function updateCart() {
+            const container = document.getElementById('cartItems');
+            if(cart.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#86868b">Košík je prázdny.</p>';
+                document.getElementById('cartTotal').innerText = '0';
+                return;
+            }
+            container.innerHTML = cart.map((item, index) => `
+                <div class="cart-item">
+                    <span>${item.name} (${item.category})</span>
+                    <span>${item.price}€ <button onclick="removeItem(${index})" style="background:none; border:none; color:red; cursor:pointer; margin-left:10px">✕</button></span>
+                </div>
+            `).join('');
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            document.getElementById('cartTotal').innerText = total;
+        }
+
+        function removeItem(index) {
+            cart.splice(index, 1);
+            document.getElementById('cartCount').innerText = cart.length;
+            updateCart();
+        }
+
+        function checkout() {
+            if(cart.length === 0) return alert('Košík je prázdny!');
+            alert('Objednávka odoslaná!');
+            cart = [];
+            document.getElementById('cartCount').innerText = '0';
+            showSection('home');
+        }
+
+        function handleContact(e) { e.preventDefault(); alert('Správa odoslaná!'); }
+        
+        function toggleMenu() { 
+            const nav = document.getElementById('navLinks');
+            nav.style.display = nav.style.display === 'flex' ? 'none' : 'flex';
+            if(nav.style.display === 'flex') {
+                nav.style.flexDirection = 'column';
+                nav.style.position = 'absolute';
+                nav.style.top = '60px';
+                nav.style.left = '0';
+                nav.style.right = '0';
+                nav.style.background = 'white';
+                nav.style.padding = '20px';
+            }
+        }
+
+        let isLogin = true;
+
+        function toggleAuthType() {
+            isLogin = !isLogin;
+            const title = document.getElementById('authTitle');
+            const btn = document.getElementById('authBtn');
+            const switchText = document.getElementById('authSwitchText');
+            const link = document.querySelector('#login a');
+
+            if (isLogin) {
+                title.innerText = 'Prihlásenie';
+                btn.innerText = 'Prihlásiť sa';
+                switchText.innerText = 'Nemáte účet?';
+                link.innerText = 'Zaregistrujte sa';
+            } else {
+                title.innerText = 'Registrácia';
+                btn.innerText = 'Vytvoriť účet';
+                switchText.innerText = 'Máte už účet?';
+                link.innerText = 'Prihláste sa';
+            }
+        }
+
+        // Prepíšeme aj starú funkciu handleAuth, aby reagovala na registráciu
+        function handleAuth(e) { 
+            e.preventDefault(); 
+            if (isLogin) {
+                alert('Úspešne prihlásený!'); 
+            } else {
+                alert('Registrácia prebehla úspešne! Teraz ste prihlásený.');
+            }
+            showSection('home'); 
+        }
+
+        displayProducts();
+    </script>
+</body>
+</html>
